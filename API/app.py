@@ -7,7 +7,6 @@ from db import db_connect, db_init_cli
 from flask_bcrypt import Bcrypt
 from datetime import timedelta
 
-#start on waitress waitress-serve --listen=127.0.0.1:8000 app:app 
 
 app = Flask(__name__, 
             instance_relative_config = True, 
@@ -29,7 +28,7 @@ app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days = int(session_lifetime
 
 
 
-#-----------------routes--------------------------#
+#-----------------------routes--------------------------#
 @app.before_request
 def block_api_navigation():
     if request.path.startswith('/api/'):
@@ -715,7 +714,7 @@ def searchTasks():
                 message = "One result found"
             else:
                 message = f"{result_number} results found"
-            print(tasks)
+
             return jsonify({"ok": True, "message": message,"search_results" : tasks}), 200
 
         except sqlite3.Error as e:
@@ -734,7 +733,7 @@ def searchTasks():
 def serve():
     return send_from_directory(app.static_folder, "index.html")
 
-app.cli.add_command(db_init_cli) #flask --app app db_init
+app.cli.add_command(db_init_cli) #flask --app app db-init
 
 if __name__ == "__main__":
     app.run()

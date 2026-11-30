@@ -1,0 +1,24 @@
+#Startup config for task manager for Render#
+---
+services:
+  - type: web
+    name: task manager
+    runtime: python
+    plan: free
+    repo: https://github.com/future-prizes/task-manager
+    buildcommand: cd API && npm ci && npm run build && cd .. && pip install -r requirements.txt
+    startcommand: cd API && flask --app app init-db && gunicorn app:app
+    region: frankfurt
+    envvars:
+    - key: SECRET_KEY
+      generateValue: true
+    - key: DB_NAME
+      value: "task.db"
+    - key: SESSION_PERMANENT
+      value: true
+    - key: PERMANENT_SESSION_LIFETIME
+      value: "1"
+    - key: PYTHON_VERSION
+      value: "3.13.5"
+    - key: NODE_VERSION
+      value: "22.16.0"
