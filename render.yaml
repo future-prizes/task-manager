@@ -6,10 +6,10 @@ services:
     runtime: python
     plan: free
     repo: https://github.com/future-prizes/task-manager
-    buildcommand: cd API && npm ci && npm run build && cd .. && pip install -r requirements.txt
-    startcommand: cd API && flask --app app init-db && gunicorn app:app
+    buildCommand: cd API && npm ci && npm run build && cd .. && pip install -r requirements.txt
+    startCommand: cd API && flask --app app init-db && gunicorn app:app
     region: frankfurt
-    envvars:
+    envVars:
     - key: SECRET_KEY
       generateValue: true
     - key: DB_NAME
