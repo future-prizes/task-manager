@@ -128,11 +128,11 @@ function Dashboard({user_id, tasks, setTasks}) {
     return tasks.length !==0 ? (
     
         <div id="dash_main">
-            <h1 className="mx-auto my-6 w-7/8 md:w-3/5 lg:w-1/2 text-center lg:text-4xl italic"id="title_box">Your tasks</h1>
+            <h1 className="mx-auto my-6 w-7/8 md:w-3/5 lg:w-1/2 text-center text-3xl lg:text-4xl italic"id="title_box">Your tasks</h1>
             <h2 id="error_box"></h2>
-        <section className="grid grid-cols-1 mx-auto md:w-4/5 xl:w-full xl:grid-cols-12 xl:gap-4">
+        <section className="grid grid-cols-1 mx-auto justify-items-center md:w-4/5 xl:w-full xl:grid-cols-12 xl:gap-4">
             
-        <details className=" lg:col-span-3 mx-auto ">
+        <details className=" lg:col-span-3 mx-auto mb-4">
             <summary>
                 Sort by title, status or due date
             </summary>
@@ -169,8 +169,8 @@ function Dashboard({user_id, tasks, setTasks}) {
         )) }
         <NewPost loadTasks={loadTasks}/>
         </div>
-        <div id="right_box" className="p-4 lg:col-span-3 w-3/5 xl:w-7/8 lg:max-h-[30rem] flex flex-col gap-6">
-        <aside id="search_box" className="flex flex-col p-4 mx-auto inset-shadow-sm inset-shadow-gray-800 bg-gray-300 rounded-sm ">
+        <div id="right_box" className="p-4 lg:col-span-3 w-4/5 xl:w-7/8 xl:max-h-[30rem] flex flex-col gap-6">
+        <aside id="search_box" className="w-3/4 xl:w-7/8 flex flex-col p-4 mx-auto inset-shadow-sm inset-shadow-gray-800 bg-gray-300 rounded-sm ">
             <h2 className="text-center text-3xl xl:text-xl">Search</h2>
             <form method="GET" className="flex flex-col my-6 gap-4" onSubmit={(e) => {searchTasks(e)}}>
             <div className="lg:text-xl ">
@@ -195,10 +195,10 @@ function Dashboard({user_id, tasks, setTasks}) {
             <button onClick={resetSearch}className="text-xl cursor-pointer hover:scale-115 transition duration-250 lg:text-xl">Reset</button>
             <h3 className="text-center mt-5"id="search_message">{searchMessage}</h3>
         </aside>
-        <aside className="flex flex-col lg:col-span-3 p-4 mx-auto inset-shadow-sm inset-shadow-gray-800 bg-gray-300 rounded-sm w-3/5 xl:w-3/4 lg:max-h-[30rem]"
+        <aside className="w-1/3 xl:w-7/8 flex flex-col lg:col-span-3 p-4 mx-auto inset-shadow-sm inset-shadow-gray-800 bg-gray-300 rounded-sm w-3/5 xl:w-3/4"
         id="exporter_box">
             <div className="flex flex-col gap-6 justify-center">
-                <h3 className="text-center text-3xl xl:text-xl">Export</h3>
+                <h3 className="text-center text-3xl xl:text-xl ">Export</h3>
                 <button onClick={() =>{exportCSV(csvConfig)}} className=" cursor-pointer hover:scale-115 transition duration-250 lg:text-xl">
                     Export these tasks
                 </button>
