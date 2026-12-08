@@ -113,10 +113,10 @@ def login():
                     return jsonify({"ok": False, "message": error}), 400 
         except sqlite3.Error as e:
             print(f"database error {e}")
-            return jsonify({"OK":False, "message": str(e)}), 400         
+            return jsonify({"ok":False, "message": str(e)}), 400         
         except Exception as e:
             print(f"unexpected error {e}")
-            return jsonify({"OK":False, "message": str(e)}), 400
+            return jsonify({"ok":False, "message": str(e)}), 400
     elif session.get("user_id"):
         return jsonify({
                         "ok": True,  
@@ -160,12 +160,18 @@ def register():
     error = None
     conn = None
     try:
-        username = request.form.get("username").strip()
-        email = request.form.get("email").strip()
+        username = request.form.get("username", "").strip()
+        email = request.form.get("email" ,"").strip()
         password = request.form.get("password")
 
+        if len(username) ==0:
+            error = "Username is empty"
+            raise ValueError(error)
         if len(username) <3:
             error ="Username too short"
+            raise ValueError(error)
+        if email == "":
+            error = "Email is empty"
             raise ValueError(error)
         if not re.match(r"^\S+@\S+\.\S+$", email):
             error = "Email in incorrect format"
@@ -188,10 +194,10 @@ def register():
             e = "Already a user with that username"
         elif "users.email" in str(e):
             e = "Already a user with that email"
-        return jsonify({"OK":False, "message": str(e)}), 400
+        return jsonify({"ok":False, "message": str(e)}), 400
     except Exception as e:
         print(f"unexpected error {e}")
-        return jsonify({"OK":False, "message": str(e)}), 400
+        return jsonify({"ok":False, "message": str(e)}), 400
     finally:
         if conn:
             conn.close()
@@ -214,7 +220,7 @@ def logout():
         session.clear()
         return jsonify({"ok":True, "message": "logged-out"}), 200
     else:
-        return jsonify({"ok":False, "message": "not logged-in"})
+        return jsonify({"ok":False, "message": "not logged-in"}), 400
 
 @app.route("/api/load-tasks/<int:user_id>", methods = ["GET"])
 def load_tasks(user_id):
@@ -301,15 +307,15 @@ def load_tasks(user_id):
         
         except sqlite3.Error as e:
             print(f"database error {e}")
-            return jsonify({"OK":False, "message": str(e)})
+            return jsonify({"ok":False, "message": str(e)}), 400
         except Exception as e:
             print(f"unexpected error {e}")
-            return jsonify({"OK":False, "message": str(e)})
+            return jsonify({"ok":False, "message": str(e)}), 400
         finally:
             if conn:
                 conn.close()
     else:
-        return jsonify({"ok": False, "message": "not logged in or wrong ID"})
+        return jsonify({"ok": False, "message": "not logged in or wrong ID"}), 400
 
 @app.route("/api/delete-task/<int:task_id>", methods = ["DELETE"])
 def delete_task(task_id):
@@ -342,31 +348,32 @@ def delete_task(task_id):
     """
     conn = None
     if session.get("user_id"): 
+        user_id = session.get("user_id")
         try:
             conn= db_connect()
             cursor = conn.cursor()
             cursor.execute("""
-                SELECT 1 FROM tasks WHERE id = ?""", (task_id, ))
+                SELECT 1 FROM tasks WHERE id = ? AND user_id = ?""", (task_id, user_id))
             result = cursor.fetchone()
             if result == None:
-                return jsonify({"ok": False, "message": f"task {task_id} not found"})
+                return jsonify({"ok": False, "message": f"task {task_id} not found"}), 400
 
             sql = """DELETE FROM tasks WHERE id = ?"""
             cursor.execute(sql, (task_id, ))
             conn.commit()
             
-            return jsonify({"ok": True, "message": f"task {task_id} deleted"})
+            return jsonify({"ok": True, "message": f"task {task_id} deleted"}), 200
         except sqlite3.Error as e:
             print(f"database error {e}")
-            return jsonify({"OK":False, "message": str(e)})
+            return jsonify({"ok":False, "message": str(e)}), 400
         except Exception as e:
             print(f"unexpected error {e}")
-            return jsonify({"OK":False, "message": str(e)})
+            return jsonify({"ok":False, "message": str(e)}), 400
 
         finally:
             conn.close()
     else:
-        return jsonify({"ok": False, "message": "not logged in"})
+        return jsonify({"ok": False, "message": "not logged in"}), 400
 
 @app.route("/api/", methods = ["GET"])
 def api():
@@ -398,9 +405,9 @@ def api():
     """
     
     if session.get("user_id"):
-        return jsonify({"ok": True, "message": "logged in", "user_id": session.get("user_id"), "username":session.get("username")})
+        return jsonify({"ok": True, "message": "logged in", "user_id": session.get("user_id"), "username":session.get("username")}),200
     else:
-        return jsonify({"ok": False, "message": "not logged in"})
+        return jsonify({"ok": False, "message": "not logged in"}), 400
 
 @app.route("/api/update-task/<int:task_id>", methods = ["PATCH"])
 def updateTask(task_id):
@@ -437,13 +444,14 @@ def updateTask(task_id):
     
     error = None
     if session.get("user_id"):
+        user_id = session.get("user_id")
         conn = None
         try:
-            title = request.form.get("title")
-            description = request.form.get("description")
-            status = request.form.get("status")
-            due_date = request.form.get("due_date").replace("T", " ")
-            priority = request.form.get("priority")
+            title = request.form.get("title", "")
+            description = request.form.get("description", "")
+            status = request.form.get("status", "")
+            due_date = request.form.get("due_date", "").replace("T", " ")
+            priority = request.form.get("priority", "")
             tags = request.form.getlist("tags")
             
 
@@ -457,7 +465,7 @@ def updateTask(task_id):
                 error = "description is empty"
                 raise ValueError(error)
             if len(description) >500:
-                error = "title too long (>500 chars)"
+                error = "description too long (>500 chars)"
                 raise ValueError(error)
             if not due_date:
                 error = "due date is empty"
@@ -481,10 +489,10 @@ def updateTask(task_id):
                 cursor = conn.cursor()
 
                 cursor.execute("""
-                SELECT 1 FROM tasks WHERE id = ?""", (task_id, ))
+                SELECT 1 FROM tasks WHERE id = ? AND user_id = ?""", (task_id, user_id))
                 result = cursor.fetchone()
                 if result == None:
-                    return jsonify({"ok": False, "message": f"task {task_id} not found"})
+                    return jsonify({"ok": False, "message": f"task {task_id} not found"}), 400
 
                 sql = """UPDATE tasks 
                 SET title = ?,
@@ -510,18 +518,18 @@ def updateTask(task_id):
 
                 conn.commit()
 
-                return jsonify({"ok": True, "message": f"task {task_id} updated"})
+                return jsonify({"ok": True, "message": f"task {task_id} updated"}), 200
         except sqlite3.Error as e:
             print(f"database error {e}")
-            return jsonify({"ok":False, "message": str(e)})
+            return jsonify({"ok":False, "message": str(e)}), 400
         except Exception as e:
             print(f"unexpected error {e}")
-            return jsonify({"ok":False, "message": str(e)})
+            return jsonify({"ok":False, "message": str(e)}), 400
         finally:
             if conn:
                 conn.close()
     else:
-        return jsonify({"ok": False, "message": "not logged in"})
+        return jsonify({"ok": False, "message": "not logged in"}), 400
 
 @app.route("/api/new-post", methods = ["POST"])
 def new_post():
@@ -552,72 +560,73 @@ def new_post():
             message: str
             ).
     """
-    conn = None
-    error = None
-    try:
-        title = request.form.get("title")
-        description = request.form.get("description")
-        due_date = request.form.get("due_date").replace("T", " ")
-        priority = request.form.get("priority")
-        status = request.form.get("status")
-        tags = request.form.getlist("tags")
-        
-        if not title:
-            error = "title is empty"
-            raise ValueError(error)
-        if len(title) >100:
-            error = "title too long (>100 chars)"
-            raise ValueError(error)
-        if not description:
-            error = "description is empty"
-            raise ValueError(error)
-        if len(description) >500:
-            error = "description too long (>500 chars)"
-            raise ValueError(error)
-        if not due_date:
-            error = "due date is empty"
-            raise ValueError(error)
-        if not status:
-            error = "status is empty"
-            raise ValueError(error)
-        if not priority:
-            error = "priority is empty"
-            raise ValueError(error)
-        if priority not in ["low", "medium", "urgent"]:
-            error = "priority is not a correct input"
-            raise ValueError(error)
-        if tags:
-            if not set(tags).issubset(["Work","Personal","Money","Relationships","Events","Travel","Leisure","Shopping"]):
-                error = "unrecognised tag"
+    if session.get("user_id"):
+        conn = None
+        error = None
+        try:
+            title = request.form.get("title", "")
+            description = request.form.get("description", "")
+            due_date = request.form.get("due_date", "").replace("T", " ")
+            priority = request.form.get("priority", "")
+            status = request.form.get("status", "")
+            tags = request.form.getlist("tags")
+
+            if not title:
+                error = "title is empty"
                 raise ValueError(error)
+            if len(title) >100:
+                error = "title too long (>100 chars)"
+                raise ValueError(error)
+            if not description:
+                error = "description is empty"
+                raise ValueError(error)
+            if len(description) >500:
+                error = "description too long (>500 chars)"
+                raise ValueError(error)
+            if not due_date:
+                error = "due date is empty"
+                raise ValueError(error)
+            if not status:
+                error = "status is empty"
+                raise ValueError(error)
+            if not priority:
+                error = "priority is empty"
+                raise ValueError(error)
+            if priority not in ["low", "medium", "urgent"]:
+                error = "priority is not a correct input"
+                raise ValueError(error)
+            if tags:
+                if not set(tags).issubset(["Work","Personal","Money","Relationships","Events","Travel","Leisure","Shopping"]):
+                    error = "unrecognised tag"
+                    raise ValueError(error)
 
-        if error is None:
-            conn = db_connect()
-            cursor = conn.cursor()
+            if error is None:
+                conn = db_connect()
+                cursor = conn.cursor()
 
-            sql = """INSERT INTO tasks (user_id, title, description, due_date, priority, status)
+                sql = """INSERT INTO tasks (user_id, title, description, due_date, priority, status)
             VALUES (?, ?, ?, ?, ?, ?)"""
 
-            cursor.execute(sql, (session.get("user_id"),title, description, due_date, priority, status))
+                cursor.execute(sql, (session.get("user_id"),title, description, due_date, priority, status))
 
-            if tags:
-                task_tag_id = cursor.lastrowid
-                cursor.executemany(
-                    """INSERT INTO tags (task_tag_id, tag) VALUES (?, ?)""",
-                    [(task_tag_id, tag ) for tag in tags])
+                if tags:
+                    task_tag_id = cursor.lastrowid
+                    cursor.executemany(
+                        """INSERT INTO tags (task_tag_id, tag) VALUES (?, ?)""",
+                        [(task_tag_id, tag ) for tag in tags])
 
-            conn.commit()
+                conn.commit()
 
-            return jsonify({"ok": True, "message": "New task added"})
-    except sqlite3.Error as e:
-                print(f"database error {e}")
-                return jsonify({"ok":False, "message": str(e)}), 400
-    except Exception as e:
-                print(f"unexpected error {e}")
-                return jsonify({"ok":False, "message": str(e)}), 400
-    finally:
-        if conn:
-            conn.close()
+                return jsonify({"ok": True, "message": "New task added"}), 200
+        except sqlite3.Error as e:
+            print(f"database error {e}")
+            return jsonify({"ok":False, "message": str(e)}), 400
+        except Exception as e:
+            print(f"unexpected error {e}")
+            return jsonify({"ok":False, "message": str(e)}), 400
+        finally:
+            if conn:
+                conn.close()
 
 @app.route("/api/search", methods=["GET"])
 def searchTasks():
@@ -679,7 +688,7 @@ def searchTasks():
             LEFT JOIN tags g ON g.task_tag_id = t.id 
             WHERE t.user_id = ? 
             ORDER BY due_date ASC) AS task_search
-            WHERE {category} LIKE ?  
+            WHERE {category} LIKE ? ESCAPE '\\' 
             """
             cursor.execute(sql, (user_id, escaped_query ))
             rows= cursor.fetchall()

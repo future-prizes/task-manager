@@ -30,7 +30,9 @@ def db_init():
 
 def db_connect():
     """Returns connection to database"""
-    return  sqlite3.connect(get_db_path(), detect_types=sqlite3.PARSE_DECLTYPES)
+    conn =  sqlite3.connect(get_db_path(), detect_types=sqlite3.PARSE_DECLTYPES)
+    conn.execute("PRAGMA foreign_keys = ON")
+    return conn
 
 
 @click.command('db-init')
