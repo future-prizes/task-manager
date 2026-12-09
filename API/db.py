@@ -6,8 +6,6 @@ from pathlib import Path
 def get_db_path():
     """Returns database filepath from app object in app.py.
     """
-    if has_app_context() and "DATABASE" in current_app.config:
-        return current_app.config["DATABASE"]
     return current_app.config["DB_PATH"]
 
 def db_init():

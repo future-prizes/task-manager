@@ -2,8 +2,10 @@ import pytest
 from flask import session
 
 @pytest.mark.parametrize(("username", "email", "password", "message"), (
-    ("", "", "", "Username too short"),
-    ("new_test", "", "", "Email in incorrect format"),
+    ("", "", "", "Username is empty"),
+    ("ne", "", "", "Username too short"),
+    ("new_test", "", "", "Email is empty"),
+    ("new_test", "new_testemail.com", "", "Email in incorrect format"),
     ("new_test", "new_test@email.com", "", "Password must be at least 6 characters"),
     ("new_test", "new_test@email.com", "sillypass", "New user new_test registered"),
 ))

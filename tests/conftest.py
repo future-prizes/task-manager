@@ -13,7 +13,7 @@ def app():
 
     flask_app.config.update({
         "TESTING": True,
-        "DATABASE": db_path
+        "DB_PATH": db_path
     })
 
     with flask_app.app_context():

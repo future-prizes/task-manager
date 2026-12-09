@@ -4,7 +4,7 @@ This is a simple tasks-management web app using Flask as the backend API serving
 
 # Setup
 
-1. use the build command: 
+1. use the build command from the task_manager directory: 
 
 cd API && npm ci && npm run build && cd .. && pip install -r requirements.txt
 
@@ -42,8 +42,11 @@ If SESSION_PERMANENT is set to True, must be an integer; else can be ommitted.
 
 Integers specify the number of days the session is valid for; default is 1. 
 
+3. run the included tests:
 
-3. use the start command:
+run pytest in the console & allow tests to run. If all tests run correctly, set up has been successful
+
+4. use the start command:
 
 cd API && flask --app app db-init && gunicorn app:app
 

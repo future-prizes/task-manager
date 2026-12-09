@@ -12,7 +12,7 @@ app = Flask(__name__,
             instance_relative_config = True, 
             static_folder="./dist", 
             static_url_path="/",
-            instance_path=os.path.join(os.path.dirname(os.path.abspath(__file__)), "instance"),)
+            instance_path=os.path.join(os.path.dirname(os.path.abspath(__file__)), "instance"))
 bcrypt = Bcrypt(app)
 
 #config
@@ -405,9 +405,33 @@ def api():
     """
     
     if session.get("user_id"):
-        return jsonify({"ok": True, "message": "logged in", "user_id": session.get("user_id"), "username":session.get("username")}),200
+        user_id = session.get("user_id")
+        username = session.get("username")
+        conn = None
+        try: 
+            conn = db_connect()
+            cursor = conn.cursor()
+            cursor.execute(
+                """SELECT 1 FROM users WHERE id = ? AND username = ?""", (user_id, username))
+            result = cursor.fetchone()
+            if result is None:
+                return jsonify({"ok": False, "message": f"task user not found"}), 400
+            return jsonify({"ok": True, "message": "logged in", "user_id": user_id, "username":username}),200
+        except sqlite3.Error as e:
+                    print(f"database error {e}")
+                    return jsonify({"ok":False, "message": str(e)}), 400
+        except Exception as e:
+                print(f"unexpected error {e}")
+                return jsonify({"ok":False, "message": str(e)}), 400
+        finally: 
+            if conn:
+                conn.close()
+        
+        
     else:
         return jsonify({"ok": False, "message": "not logged in"}), 400
+    
+        
 
 @app.route("/api/update-task/<int:task_id>", methods = ["PATCH"])
 def updateTask(task_id):
